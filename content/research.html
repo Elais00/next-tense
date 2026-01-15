@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Future Tense Research: To Be Going To vs Will</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #fdf0f8;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 60px auto;
+      background-color: #ffffff;
+      padding: 32px;
+      border-radius: 20px;
+      border: 3px solid #e9c6ff;
+      box-shadow: 0 12px 25px rgba(155, 89, 182, 0.2);
+    }
+
+    h1 {
+      text-align: center;
+      color: #b5179e;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      color: #7209b7;
+    }
+
+    p {
+      text-align: center;
+      color: #7209b7;
+      margin-bottom: 22px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 120px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 2px solid #f1b6da;
+      font-size: 16px;
+      resize: none;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: #9d4edd;
+      box-shadow: 0 0 8px rgba(157, 78, 221, 0.4);
+    }
+
+    button {
+      margin-top: 16px;
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      background-color: #ff5da2;
+      color: white;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      background-color: #9d4edd;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(157, 78, 221, 0.4);
+    }
+
+    .back-btn {
+      background-color: #7209b7;
+    }
+
+    .back-btn:hover {
+      background-color: #b5179e;
+    }
+
+    .result {
+      margin-top: 25px;
+      padding: 18px;
+      border-radius: 14px;
+      background-color: #f3e8ff;
+      color: #5a189a;
+      display: none;
+      font-weight: 500;
+    }
+
+    .error {
+      background-color: #fde2f3;
+      color: #9d174d;
+    }
+
+    ul {
+      color: #5a189a;
+    }
+
+    hr {
+      margin: 30px 0;
+      border: none;
+      border-top: 2px dashed #e9c6ff;
+    }
+  </style>
+</head>
+<body>
+  
+  <div class="container">
+    <h1>Future Tense Sentence Research</h1>
+    <p>Identify whether your sentence should use <b>Will</b> or <b>To Be Going To</b>.</p>
+  
+    <!-- INSTRUCTION-->
+    <div class="guide">
+      <b>How to Use This Research Tool:</b>
+      <ol>
+        <li>Enter an English sentence in the box below.</li>
+        <li>The sentence may already contain <b>will</b> or <b>going to</b> — or not.</li>
+        <li>Click <b>Search</b> to see:
+          <ul>
+            <li>Which tense is used</li>
+            <li>Whether it is appropriate</li>
+            <li>Which tense is more suitable</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+ 
+    <textarea id="sentence" placeholder="Example: I will study tonight."></textarea>
+
+<button onclick="cekTense()">Search</button>
+<button class="back-btn" onclick="goHome()">← Back to Home</button>
+
+<div id="highlighted" class="result" style="display:none;"></div>
+<div id="result" class="result"></div>
+
+
+    <hr>
+
+    <h2>Grammar Explanation</h2>
+    <p><b>To Be Going To</b> is used for plans or intentions decided before speaking.</p>
+    <ul>
+      <li>I am going to visit my grandmother tomorrow.</li>
+      <li>They are going to build a new house.</li>
+    </ul>
+
+    <p><b>Will</b> is used for spontaneous decisions, promises, or predictions.</p>
+    <ul>
+      <li>I will help you with your homework.</li>
+      <li>It will rain tomorrow.</li>
+    </ul>
+
+    <hr>
+
+    <h2>Sentence Types Detection</h2>
+    <ul>
+      <li>Affirmative sentences</li>
+      <li>Negative sentences</li>
+      <li>Interrogative sentences</li>
+    </ul>
+
+    <hr>
+
+    <h2>Try These Examples</h2>
+    <button onclick="fillExample('I am going to study tonight.')">Example 1</button>
+    <button onclick="fillExample('She will call you later.')">Example 2</button>
+    <button onclick="fillExample('Are you going to join the meeting?')">Example 3</button>
+  </div>
+
+  <script>
+    function cekTense() {
+      const input = document.getElementById("sentence").value.trim();
+      const sentence = input.toLowerCase();
+      const resultBox = document.getElementById("result");
+      const highlightBox = document.getElementById("highlighted");
+    
+      if (sentence === "") {
+        resultBox.style.display = "block";
+        resultBox.className = "result error";
+        resultBox.innerHTML = "❌ Please enter a sentence first.";
+        return;
+      }
+    
+      /* =======================
+         RANDOM FEEDBACK TEXT
+      ======================== */
+      const feedbackWill = [
+        "This sentence sounds like a spontaneous decision.",
+        "Using <b>will</b> fits promises or instant decisions.",
+        "This tense is suitable for predictions made at the moment.",
+        "This action does not seem pre-planned, so <b>will</b> works better."
+      ];
+    
+      const feedbackGoing = [
+        "This sentence shows a clear prior plan.",
+        "Using <b>to be going to</b> makes the intention clearer.",
+        "This tense is commonly used for planned actions.",
+        "The future action appears to be decided beforehand."
+      ];
+    
+      const random = arr => arr[Math.floor(Math.random() * arr.length)];
+    
+      /* =======================
+         BASIC DETECTION
+      ======================== */
+      const hasWill = sentence.includes(" will ") || sentence.startsWith("will ");
+      const hasGoing = sentence.includes("going to");
+    
+      let detected = "None";
+      if (hasWill) detected = "Will";
+      if (hasGoing) detected = "To Be Going To";
+    
+      /* =======================
+         CONTEXT ANALYSIS
+      ======================== */
+      const plannedContext =
+        sentence.includes("tonight") ||
+        sentence.includes("tomorrow") ||
+        sentence.includes("next") ||
+        sentence.includes("plan");
+    
+      const recommended = plannedContext ? "To Be Going To" : "Will";
+    
+      /* =======================
+         TO BE CHECK (am / is / are)
+      ======================== */
+      if (hasGoing) {
+        const hasToBe =
+          sentence.includes(" am going to") ||
+          sentence.includes(" is going to") ||
+          sentence.includes(" are going to");
+    
+        if (!hasToBe) {
+          resultBox.style.display = "block";
+          resultBox.className = "result error";
+          resultBox.innerHTML = `
+            ⚠️ <b>Grammar Error Detected!</b><br><br>
+            ❌ Incorrect form of <b>To Be Going To</b>.<br><br>
+            ✅ Correct structure:<br>
+            <b>Subject + am / is / are + going to + Verb 1</b><br><br>
+            Examples:<br>
+            ✔️ She <b>is going to</b> study tonight.<br>
+            ✔️ They <b>are going to</b> travel tomorrow.
+          `;
+          return;
+        }
+      }
+    
+      /* =======================
+         WRONG USAGE DETECTION
+      ======================== */
+      let warning = "";
+      if (detected !== "None" && detected !== recommended) {
+        warning = `
+          <br>⚠️ <b>Incorrect tense usage detected!</b><br>
+          👉 This sentence would sound more natural using <b>${recommended}</b>.
+        `;
+      }
+    
+      /* =======================
+         HIGHLIGHT WORDS
+      ======================== */
+      const highlightedText = input
+        .replace(/going to/gi, `<span style="color:#e4568b;font-weight:bold;">going to</span>`)
+        .replace(/\bwill\b/gi, `<span style="color:#7209b7;font-weight:bold;">will</span>`);
+    
+      highlightBox.style.display = "block";
+      highlightBox.innerHTML = `
+        🖍️ <b>Highlighted Sentence:</b><br>${highlightedText}
+      `;
+    
+      /* =======================
+         FINAL RESULT
+      ======================== */
+      const explanation =
+        recommended === "Will" ? random(feedbackWill) : random(feedbackGoing);
+    
+      resultBox.style.display = "block";
+      resultBox.className = "result";
+      resultBox.innerHTML = `
+        ✅ <b>Detected tense:</b> ${detected}<br>
+        🎯 <b>Recommended tense:</b> ${recommended}<br><br>
+        💡 <b>Feedback:</b> ${explanation}
+        ${warning}
+      `;
+    }
+    
+    function goHome() {
+      window.location.href = "../index.html";
+    }
+    
+    function fillExample(text) {
+      document.getElementById("sentence").value = text;
+    }
+    </script>
+    
+</body>
+</html>

@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Future Tense Examples</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Prociono&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      @font-face {
+        font-family: "MonotypeCorsiva";
+        src: url("../assets/fonts/Monotype\ Corsiva\ Regular.ttf");
+      }
+      nav {
+        width: 97%;
+        background-color: #e4568b;
+        margin-top: 12px;
+        padding: 10px;
+        border-radius: 8px;
+        display: flex;
+        justify-content: center;
+        position: fixed;
+        z-index: 1000;
+        box-shadow: 0 2px 2px rgba(0, 0, 0, 0.1);
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      nav ul {
+        display: flex;
+        list-style-type: none;
+        gap: 90px;
+      }
+      nav ul li a {
+        color: white;
+        text-decoration: none;
+        font-family: "Lexend", sans-serif;
+        font-weight: 350;
+        letter-spacing: 2px;
+        transition: all 0.3s ease;
+      }
+      nav ul li a:hover,
+      nav ul li a:focus,
+      nav ul li a.active {
+        background-color: white;
+        color: #e4568b;
+        padding: 15px 15px;
+        border-radius: 8px;
+      }
+      body {
+        margin: 12px;
+        background-color: #fbf4eb;
+        font-family: "Prociono";
+      }
+
+      .container {
+        position: relative;
+        opacity: 0;
+        transform: scale(0.95);
+        animation: containerFade 1s ease forwards;
+      }
+      @keyframes containerFade {
+        0% {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      .section-title {
+        text-align: center;
+        font-size: 40px;
+        letter-spacing: 8px;
+        color: #d4819f;
+        margin-bottom: 0;
+        margin-top: 0;
+        padding-top: 100px;
+        font-family: "MonotypeCorsiva";
+        font-weight: normal;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        transform: translateY(18px);
+      }
+
+      .section-title::before,
+      .section-title::after {
+        content: "";
+        flex: 1;
+        height: 3px;
+        background: #d4819f;
+      }
+
+      .text-box {
+        border: 3px solid #d4819f;
+        border-top: none;
+        padding: 35px 30px;
+        line-height: 1.8;
+        font-size: 18px;
+        color: #333;
+        margin-bottom: 30px;
+      }
+
+      .example-title {
+        font-size: 32px;
+        letter-spacing: 8px;
+        color: #d4819f;
+        font-family: "MonotypeCorsiva";
+
+        font-weight: normal;
+        text-align: left;
+        margin: 30px 0 20px 0;
+        position: relative;
+        padding-bottom: 10px;
+      }
+
+      .example-title::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 240px;
+        height: 1px;
+        background: #d4819f;
+      }
+
+      .example-title::before {
+        content: "";
+        position: absolute;
+        bottom: -3px;
+        left: 240px;
+        width: 7px;
+        height: 7px;
+        background: #d4819f;
+        transform: rotate(45deg);
+      }
+
+      /* Tabs area */
+      .tabs {
+        display: flex;
+        margin-top: 20px;
+        position: relative;
+        justify-content: flex-start;
+        text-align: center;
+      }
+
+      .tab {
+        flex: 1;
+        text-align: center;
+        padding: 12px 0;
+        background: linear-gradient(90deg, #ff9a9e, #fad0c4);
+        color: white;
+        font-weight: bold;
+        letter-spacing: 3px;
+        cursor: pointer;
+        clip-path: polygon(0 0, 100% 0, 85% 100%, 0% 100%);
+        transition: all 0.3s ease;
+        margin-right: -15%;
+      }
+
+      .tab:nth-child(2) {
+        background: linear-gradient(90deg, #fbc2eb, #a18cd1);
+        clip-path: polygon(15% 0, 100% 0, 100% 100%, 0 100%);
+        margin-right: 0;
+      }
+
+      .tab:hover {
+        filter: brightness(0.9);
+      }
+
+      .tab.active {
+        flex: 0 0 300px;
+        max-width: 300px;
+      }
+
+      .tabs.going-active {
+        justify-content: flex-start;
+      }
+
+      .tabs.going-active .tab:nth-child(1).active {
+        clip-path: polygon(0% 0, 85% 0, 100% 100%, 0 100%);
+        margin-right: 0;
+        margin-left: 0;
+      }
+
+      .tabs.will-active {
+        justify-content: flex-end;
+      }
+
+      .tabs.will-active .tab:nth-child(2).active {
+        clip-path: polygon(15% 0, 100% 0, 100% 100%, 0 100%);
+        margin-right: 0;
+        margin-left: 0;
+      }
+
+      /* Detail panel */
+      .panel {
+        margin-top: 0px;
+        border: 1px solid #ffbcd4;
+        padding: 20px;
+        display: none;
+      }
+
+      #panel-going {
+        background: linear-gradient(90deg, #ff9a9e, #fad0c4);
+      }
+
+      #panel-will {
+        background: linear-gradient(90deg, #fbc2eb, #a18cd1);
+      }
+
+      .example-box {
+        display: flex;
+        gap: 15px;
+        background: rgba(255, 255, 255, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        padding: 12px;
+        margin-bottom: 18px;
+      }
+
+      .example-box img {
+        width: 130px;
+        height: 110px;
+        object-fit: cover;
+        border-radius: 5px;
+      }
+
+      .close-btn {
+        width: 180px;
+        margin: 20px auto 0;
+        display: block;
+        padding: 10px 0;
+        border-radius: 25px;
+        border: none;
+        background: rgba(255, 255, 255, 0.8);
+        font-size: 15px;
+        cursor: pointer;
+        font-weight: bold;
+        color: #555;
+      }
+
+      .close-btn:hover {
+        background: rgba(255, 255, 255, 1);
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <ul>
+        <li><a href="../index.html">HOME</a></li>
+        <li><a href="lesson.html">LESSON</a></li>
+        <li><a href="example.html" class="active">EXAMPLE</a></li>
+        <li><a href="quiz.html">QUIZ</a></li>
+        <li><a href="content/research.html">RESEARCH</a></li>
+        <li><a href="contact.html">CONTACT</a></li>
+      </ul>
+    </nav>
+    <div class="container">
+      <div class="section-title">Before the Examples</div>
+      <div class="text-box">
+        In this section, you will see and learn examples of how to use future
+        tense sentences in English, specifically:
+        <br />• To Be Going To <br />• Will <br /><br />
+        These examples are provided so that you can:
+        <br />• Understand the right situations to use "going to" and "will"
+        <br />• Clearly see the differences in meaning and usage <br />• Use
+        them naturally in daily conversations <br />• Not only know the
+        formulas, but also apply them in real situations
+      </div>
+
+      <div class="example-title">Examples</div>
+
+      <div class="tabs">
+        <div class="tab" onclick="showPanel('going')">GOING TO</div>
+        <div class="tab" onclick="showPanel('will')">WILL</div>
+      </div>
+
+      <!-- GOING TO PANEL -->
+      <div id="panel-going" class="panel">
+        <div class="example-box">
+          <img src="../assets/images/study.jpeg" />
+          <div>
+            <b>She is going to study English tonight.</b>
+            <br />Structure: Subject + am/is/are + going to + base verb.
+            <br />Why this form: The plan already exists (maybe she prepared her
+            books). <br />When it fits: When talking about plans that were
+            decided earlier. <br />Note: Common contraction: She’s going to…
+          </div>
+        </div>
+
+        <div class="example-box">
+          <img src="../assets/images/book.jpeg" />
+          <div>
+            <b>I am not going to buy that book.</b><br />
+            Structure: am/is/are + not + going to + verb.
+            <br />Why this form: The decision not to buy was made before.
+            <br />When it fits: Talking about a prior decision. <br />Note:
+            Informal spoken English often says I’m not gonna buy… (very casual).
+          </div>
+        </div>
+
+        <div class="example-box">
+          <img src="../assets/images/competition.jpeg" />
+          <div>
+            <b>Are you going to join the competition?</b><br />
+            Structure: Am/Is/Are + subject + going to + verb?
+            <br />Why this form: You’re asking about someone’s pre-existing
+            plan. <br />When it fits: Used when you want to know if someone
+            already has a plan.
+          </div>
+        </div>
+
+        <div class="example-box">
+          <img src="../assets/images/clouds.jpeg" />
+          <div>
+            <b>Look at the clouds — it’s going to rain.</b><br />
+            Structure: It + is + going to + verb.
+            <br />Why this form: Prediction based on visible evidence (dark
+            clouds). <br />When it fits: When something is clearly about to
+            happen.
+          </div>
+        </div>
+
+        <button class="close-btn" onclick="closePanel()">CLOSE</button>
+      </div>
+
+      <!-- WILL PANEL -->
+      <div id="panel-will" class="panel">
+        <div class="example-box">
+          <img
+            src="../assets/images/childern.jpeg"
+            alt="Helping with homework"
+          />
+          <div>
+            <b>I will help you with your homework.</b><br />
+            Structure: Subject + will + base verb.<br />
+            Why this form: The decision is made at the moment of speaking.<br />
+            When it fits: Used when offering help or making a spontaneous
+            decision.
+          </div>
+        </div>
+
+        <div class="example-box">
+          <img src="../assets/images/work.jpeg" alt="Meeting" />
+          <div>
+            <b>They won’t come to the meeting.</b><br />
+            Structure: They + will not (won’t) + base verb.<br />
+            Why this form: It expresses a prediction or belief that they will
+            not attend.<br />
+            Note: <i>won’t</i> is the contraction of <i>will not</i>.
+          </div>
+        </div>
+
+        <div class="example-box">
+          <img src="../assets/images/call.jpeg" alt="Phone call" />
+          <div>
+            <b>I will call you when I arrive.</b><br />
+            Structure: Subject + will + base verb.<br />
+            Time clause rule: After "when," use present simple.<br />
+            Why this form: “Will” is commonly used for promises or
+            commitments.<br />
+            When it fits: When making a promise or confirming an intention.
+          </div>
+        </div>
+
+        <div class="example-box">
+          <img src="../assets/images/teacher.jpeg" alt="Future teacher" />
+          <div>
+            <b>She will be a great teacher someday.</b><br />
+            Structure: Subject + will + be + adjective/noun.<br />
+            Why this form: It expresses a prediction based on belief or opinion,
+            not evidence.<br />
+            When it fits: Used for assumptions, opinions, and future
+            predictions.
+          </div>
+        </div>
+        <button class="close-btn" onclick="closePanel()">CLOSE</button>
+      </div>
+    </div>
+
+    <script>
+      function showPanel(type) {
+        const tabs = document.querySelector(".tabs");
+        const tabGoing = document.querySelector(".tab:nth-child(1)");
+        const tabWill = document.querySelector(".tab:nth-child(2)");
+        const goingPanel = document.getElementById("panel-going");
+        const willPanel = document.getElementById("panel-will");
+
+        // Sembunyikan semua panel
+        goingPanel.style.display = "none";
+        willPanel.style.display = "none";
+
+        tabGoing.style.display = "none";
+        tabWill.style.display = "none";
+
+        // Hapus class active dari semua tab
+        tabGoing.classList.remove("active");
+        tabWill.classList.remove("active");
+        tabs.classList.remove("will-active");
+        tabs.classList.remove("going-active");
+
+        // Jika yang dipilih adalah GOING TO
+        if (type === "going") {
+          goingPanel.style.display = "block";
+          tabGoing.style.display = "block";
+          tabGoing.classList.add("active");
+          tabs.classList.add("going-active");
+        }
+
+        // Jika yang dipilih adalah WILL
+        if (type === "will") {
+          willPanel.style.display = "block";
+          tabWill.style.display = "block";
+          tabWill.classList.add("active");
+          tabs.classList.add("will-active");
+        }
+
+        // Scroll halus
+        window.scrollTo({ top: 350, behavior: "smooth" });
+      }
+
+      function closePanel() {
+        const tabs = document.querySelector(".tabs");
+        const tabGoing = document.querySelector(".tab:nth-child(1)");
+        const tabWill = document.querySelector(".tab:nth-child(2)");
+        const goingPanel = document.getElementById("panel-going");
+        const willPanel = document.getElementById("panel-will");
+
+        // Tutup semua panel
+        goingPanel.style.display = "none";
+        willPanel.style.display = "none";
+
+        // Hapus class active
+        tabGoing.classList.remove("active");
+        tabWill.classList.remove("active");
+        tabs.classList.remove("will-active");
+        tabs.classList.remove("going-active");
+
+        // Tampilkan semua tombol lagi
+        tabGoing.style.display = "block";
+        tabWill.style.display = "block";
+      }
+    </script>
+  </body>
+</html>

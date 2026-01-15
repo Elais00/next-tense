@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Quiz - Will vs Going to</title>
+    <style>
+      :root {
+        --bg: #fbf4eb;
+        --pink: #f36b9a;
+        --pink-2: #e36a91;
+        --card: #f6dce3;
+        --frame: #c48fb4;
+        --option: #f7b7c8;
+        --option-hover: #e27aa0;
+        --muted: #555;
+        --correct: #2ecc71;
+        --wrong: #e74c3c;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Poppins", "Arial", sans-serif;
+        background: var(--bg);
+        color: #111;
+        height: 100%;
+      }
+
+      /* START */
+      .center {
+        text-align: center;
+        margin-top: 50px;
+        align-items: center;
+      }
+
+      .title {
+        font-weight: 700;
+        color: var(--pink-2);
+        letter-spacing: 2px;
+      }
+
+      .desc {
+        color: var(--muted);
+      }
+
+      #playBtn {
+        margin-top: 30px;
+        background: var(--pink);
+        color: white;
+        font-size: 20px;
+        padding: 14px 46px;
+        border-radius: 30px;
+        border: 0;
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      /* QUIZ BOX */
+      .quiz-wrap {
+        width: 65%;
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 18px;
+        border: 12px solid var(--frame);
+        background: var(--card);
+        display: none;
+      }
+
+      .question-box {
+        background: #fff;
+        padding: 28px;
+        margin-bottom: 28px;
+        font-size: 20px;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+      }
+
+      .opt {
+        background: var(--option);
+        padding: 14px;
+        border-radius: 8px;
+        text-align: center;
+        font-weight: 700;
+        cursor: pointer;
+        user-select: none;
+        transition: transform 0.12s, background 0.12s;
+      }
+
+      .opt:hover {
+        transform: translateY(-4px);
+        background: var(--option-hover);
+      }
+
+      .opt.disabled {
+        pointer-events: none;
+        opacity: 0.6;
+        transform: none;
+      }
+
+      /* POPUP */
+      .popup {
+        position: fixed;
+        z-index: 999;
+        left: 50%;
+        top: 45%;
+        transform: translate(-50%, -50%);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 240px;
+        height: 240px;
+        border-radius: 50%;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      }
+
+      .popup svg {
+        width: 160px;
+        height: 160px;
+      }
+
+      .popup.correct {
+        background: var(--correct);
+        color: #fff;
+      }
+
+      .popup.wrong {
+        background: var(--wrong);
+        color: #fff;
+      }
+
+      /* EXPLANATION */
+      .explain {
+        width: 60%;
+        max-width: 800px;
+        margin: 30px auto;
+        background: #f2aeb9;
+        padding: 26px;
+        display: none;
+        text-align: center;
+      }
+
+      .explain h3 {
+        background: #f0d7d9;
+        display: inline-block;
+        padding: 10px 18px;
+        font-weight: 800;
+        letter-spacing: 2px;
+      }
+
+      .explain .answer-tag {
+        margin-top: 18px;
+        background: #e36a91;
+        color: #fff;
+        display: inline-block;
+        padding: 8px 12px;
+        font-weight: 700;
+        border-radius: 6px;
+      }
+
+      .explain .text {
+        margin-top: 18px;
+        background: #dddfe2;
+        padding: 18px;
+        text-align: left;
+        color: #b33b6a;
+        line-height: 1.5;
+      }
+
+      .next-btn {
+        margin-top: 18px;
+        background: var(--pink);
+        color: #fff;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        border: 0;
+        font-weight: 700;
+      }
+
+      /* FINAL RESULT UPGRADE */
+      .final {
+        display: none;
+        text-align: center;
+        margin: 60px auto;
+        background: #ffffff;
+        padding: 40px 30px;
+        border-radius: 22px;
+        width: 60%;
+        max-width: 520px;
+        border: 4px solid var(--frame);
+        box-shadow: 0 15px 30px rgba(196, 143, 180, 0.35);
+      }
+
+      .final h2 {
+        color: var(--pink-2);
+        letter-spacing: 2px;
+        margin-bottom: 10px;
+      }
+
+      .score-circle {
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        margin: 20px auto;
+        background: var(--card);
+        border: 6px solid var(--pink);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--pink-2);
+      }
+
+      .final-actions {
+        margin-top: 20px;
+        display: flex;
+        gap: 14px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .back-home {
+        background: #6f2dbd;
+        color: #fff;
+        padding: 10px 22px;
+        border-radius: 10px;
+        border: 0;
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      .back-home:hover {
+        background: #b5179e;
+      }
+
+      /* responsive */
+      @media (max-width: 800px) {
+        .quiz-wrap,
+        .explain {
+          width: 90%;
+        }
+
+        .options {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* NAVBAR CLICK ANIMATION */
+      .navbar a {
+        transition: 0.3s ease;
+        padding: 6px 15px;
+        border-radius: 10px;
+      }
+
+      .navbar a.clicked {
+        background-color: white !important;
+        color: #f25ca2 !important;
+        transform: scale(1.1);
+      }
+      #backHomeBtn {
+        background: transparent;
+        border: 2px solid var(--pink);
+        color: var(--pink);
+        font-size: 16px;
+        padding: 10px 36px;
+        border-radius: 30px;
+        cursor: pointer;
+        font-weight: 700;
+        transition: all 0.25s ease;
+      }
+
+      #backHomeBtn:hover {
+        background: var(--pink);
+        color: white;
+        transform: translateY(-2px);
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- ===== SOUND FILES =====  -->
+    <audio
+      id="soundTrack"
+      src="../assets/sound/music.mp3"
+      preload="auto"
+    ></audio>
+    <audio
+      id="soundPlay"
+      src="../assets/sound/start.mp3"
+      preload="auto"
+    ></audio>
+    <audio
+      id="soundCorrect"
+      src="../assets/sound/correct.mp3"
+      preload="auto"
+    ></audio>
+    <audio
+      id="soundWrong"
+      src="../assets/sound/wrong.mp3"
+      preload="auto"
+    ></audio>
+    <audio
+      id="soundFinish"
+      src="../assets/sound/finish.mp3"
+      preload="auto"
+    ></audio>
+
+    <audio id="click" src="../assets/sound/music.mp3" preload="auto"></audio>
+    <audio id="click1" src="../assets/sound/click2.mp3" preload="auto"></audio>
+    <audio id="click2" src="../assets/sound/click2.mp3" preload="auto"></audio>
+    <audio id="click3" src="../assets/sound/click3.mp3" preload="auto"></audio>
+    <audio id="click4" src="../assets/sound/click4.mp3" preload="auto"></audio>
+    <!-- START -->
+    <div id="start" class="center">
+      <h1 class="title">LETS GO TO THE QUIZ</h1>
+      <p class="desc">
+        "Do this quiz to understand the topic better.<br />Pay attention to the
+        questions! You'll earn points."
+      </p>
+      <button id="playBtn">PLAY</button>
+      <br /><br />
+      <button id="backHomeBtn">← Back to Home</button>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="quiz-wrap" id="quizWrap">
+      <div class="question-box" id="questionBox">
+        <!-- question injected here -->
+      </div>
+
+      <div class="options" id="options">
+        <!-- options injected here -->
+      </div>
+    </div>
+
+    <!-- POPUPS -->
+    <div id="popupCorrect" class="popup correct" aria-hidden="true">
+      <!-- green check SVG -->
+      <svg
+        viewBox="0 0 64 64"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <circle cx="32" cy="32" r="31" fill="#27ae60" />
+        <path
+          d="M20 34 L28 42 L45 23"
+          stroke="#ffffff"
+          stroke-width="5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          fill="none"
+        />
+      </svg>
+    </div>
+
+    <div id="popupWrong" class="popup wrong" aria-hidden="true">
+      <!-- red X SVG -->
+      <svg
+        viewBox="0 0 64 64"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <circle cx="32" cy="32" r="31" fill="#e74c3c" />
+        <path
+          d="M22 22 L42 42 M42 22 L22 42"
+          stroke="#ffffff"
+          stroke-width="5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          fill="none"
+        />
+      </svg>
+    </div>
+
+    <!-- EXPLANATION -->
+    <div class="explain" id="explainBox" role="region" aria-live="polite">
+      <h3>ANSWER EXPLANATION</h3>
+      <div class="answer-tag" id="correctTag">A. answer</div>
+      <div class="text" id="explainText">Explanation here...</div>
+      <div>
+        <button id="nextBtn" class="next-btn">NEXT QUESTION</button>
+      </div>
+    </div>
+
+    <!-- FINAL -->
+    <div id="finalBox" class="final">
+      <h2>🎉 Quiz Completed!</h2>
+      <p class="small-muted">Here is your final result</p>
+
+      <div class="score-circle" id="scoreCircle">0 / 50</div>
+
+      <div class="final-actions">
+        <button id="restartBtn" class="next-btn">RESTART QUIZ</button>
+        <button class="back-home" onclick="goHome()">BACK TO HOME</button>
+      </div>
+    </div>
+
+    <script>
+      /* ========= QUESTIONS DATA =========
+           Each item: {q, options:[A,B,C,D], correct: "A"|"B"..., explanation: "..." }
+        */
+      const questions = [
+        /* 1 */ {
+          q: "I've decided. I ____ quit my job next month and travel the world.",
+          options: ["will", "am going to", "going to", "am will"],
+          correct: "B",
+          explanation:
+            "Pre-planned Intention: \"I've decided\" shows a prior intention; 'am going to' fits.",
+        },
+        /* 2 */ {
+          q: '"The phone is ringing." "Don\'t worry, I ____ answer it."',
+          options: ["am going to", "will", "go to", "am"],
+          correct: "B",
+          explanation:
+            "Spontaneous Decision: answering the phone is usually a spontaneous offer → 'will'.",
+        },
+        /* 3 */ {
+          q: "Look at that child on the bicycle! He ____ fall off!",
+          options: ["will", "is going", "is going to", "going to"],
+          correct: "C",
+          explanation:
+            "Prediction Based on Evidence: present visual evidence → 'is going to'.",
+        },
+        /* 4 */ {
+          q: "I promise I ____ tell anyone your secret.",
+          options: ["am going to", "going to", "will not", "am not going"],
+          correct: "C",
+          explanation: "Promise: 'will not' is the negative form for promises.",
+        },
+        /* 5 */ {
+          q: "My friends and I ____ have a picnic this Saturday. We've checked the weather forecast.",
+          options: ["are going to", "will", "are will", "is going to"],
+          correct: "A",
+          explanation:
+            "Confirmed Plan/Intention: checking forecast shows a prepared plan → 'are going to'.",
+        },
+        /* 6 */ {
+          q: "I think in the future, people ____ live on Mars.",
+          options: ["are going to", "will", "going to", "is going to"],
+          correct: "B",
+          explanation:
+            "General Prediction/Opinion about the distant future → 'will'.",
+        },
+        /* 7 */ {
+          q: 'A: "We are out of milk." B: "Are we? I ____ buy some on the way home, then."',
+          options: ["will", "am going to", "am", "going to"],
+          correct: "A",
+          explanation:
+            "Spontaneous Decision: 'I'll / I will' is used when deciding on the spot.",
+        },
+        /* 8 */ {
+          q: "She has bought all the ingredients. She ____ bake a cake this afternoon.",
+          options: ["will", "is going", "is going to", "are going to"],
+          correct: "C",
+          explanation:
+            "Confirmed Plan/Evidence: having ingredients signals plan → 'is going to'.",
+        },
+        /* 9 */ {
+          q: "I don't think he ____ pass the driving test. He seems too nervous.",
+          options: ["is going to", "will", "going to", "is will"],
+          correct: "B",
+          explanation:
+            "Prediction Based on Opinion: 'I don't think' expresses subjective guess → 'will'.",
+        },
+        /*10 */ {
+          q: "Don't lift that heavy box. I ____ help you with it.",
+          options: ["am going to", "is going to", "will", "going to"],
+          correct: "C",
+          explanation:
+            "Offer of Help: 'I'll / I will' is used to offer assistance.",
+        },
+        /*11 */ {
+          q: "What ____ do this weekend? I have no plans.",
+          options: ["will you", "are you going to", "do you will", "are you"],
+          correct: "B",
+          explanation:
+            "Asking about plans: 'Are you going to...' asks about prior intentions.",
+        },
+        /*12 */ {
+          q: "I'm sure you ____ enjoy the concert tonight.",
+          options: ["are going to", "will", "going to", "are"],
+          correct: "B",
+          explanation:
+            "Prediction/Belief: 'I'm sure' expresses belief often followed by 'will'.",
+        },
+        /*13 */ {
+          q: "She feels sick. I think she ____ vomit.",
+          options: ["will", "is going to", "is going", "goes to"],
+          correct: "B",
+          explanation:
+            "Prediction Based on Evidence: present symptom indicates imminent action → 'is going to'.",
+        },
+        /*14 */ {
+          q: "We ____ a huge party next year for our anniversary. We started saving money for it.",
+          options: [
+            "will have",
+            "are going to have",
+            "are will have",
+            "going to have",
+          ],
+          correct: "B",
+          explanation:
+            "Pre-planned Intention: saving money shows an established plan → 'are going to have'.",
+        },
+        /*15 */ {
+          q: '"It\'s cold in here." "I know, I ____ close the window."',
+          options: ["am going to", "will", "am", "going to"],
+          correct: "B",
+          explanation:
+            "Spontaneous Decision: immediate reaction → 'I'll / I will'.",
+        },
+        /*16 */ {
+          q: "My horoscope says I ____ meet a stranger next Tuesday.",
+          options: ["am going to", "will", "am", "going to"],
+          correct: "B",
+          explanation:
+            "Prediction (Fortune-telling): general uncertain prediction → 'will'.",
+        },
+        /*17 */ {
+          q: "Scientists predict the next earthquake ____ hit the city soon.",
+          options: ["is going to", "will", "going to", "is will"],
+          correct: "B",
+          explanation:
+            "General Prediction/Announcement: formal prediction often uses 'will'.",
+        },
+        /*18 */ {
+          q: "He ____ finish his degree next month. All his papers are submitted.",
+          options: ["will", "is going to", "going to", "will be"],
+          correct: "B",
+          explanation:
+            "Confirmed Event/Arrangement: evidence suggests it's planned → 'is going to'.",
+        },
+        /*19 */ {
+          q: "____ you marry me?",
+          options: [
+            "Are you going to",
+            "Will",
+            "You are going to",
+            "Do you will",
+          ],
+          correct: "B",
+          explanation:
+            "Offer/Request/Proposal: 'Will you marry me?' is the standard form.",
+        },
+        /*20 */ {
+          q: "We ____ definitely travel more once we retire.",
+          options: ["are going to", "will", "going to", "are"],
+          correct: "B",
+          explanation:
+            "General Prediction/Strong Intention: 'will' for strong future statements.",
+        },
+        /*21 */ {
+          q: "I'm warning you, if you touch that, you ____ regret it.",
+          options: ["are going to", "will", "going to", "are"],
+          correct: "B",
+          explanation:
+            "Threat/Consequence: 'will' expresses future consequence.",
+        },
+        /*22 */ {
+          q: "We don't have enough time. We ____ catch the train.",
+          options: ["are going to", "will not", "won't", "don't go"],
+          correct: "C",
+          explanation:
+            "Prediction (Inability): 'won't' predicts inability to catch the train.",
+        },
+        /*23 */ {
+          q: "I ____ buy a new laptop soon. I've been researching models for weeks.",
+          options: ["will", "am going to", "go to", "will be"],
+          correct: "B",
+          explanation:
+            "Pre-planned Intention: research shows prior plan → 'am going to'.",
+        },
+        /*24 */ {
+          q: 'A: "Who wants to do the dishes?" B: "I ____ do them!"',
+          options: ["am going to", "will", "going to", "am"],
+          correct: "B",
+          explanation:
+            "Spontaneous Offer: immediate volunteer → 'I'll / I will'.",
+        },
+        /*25 */ {
+          q: "____ you come to my party tomorrow night?",
+          options: [
+            "Are you going to",
+            "Will",
+            "Do you will",
+            "You are going to",
+          ],
+          correct: "B",
+          explanation:
+            "Invitation/Request: 'Will you come?' is a polite request/invitation.",
+        },
+        /*26 */ {
+          q: "I have a clear vision: I ____ be a millionaire by the age of thirty.",
+          options: ["will", "am going to", "am", "going to"],
+          correct: "B",
+          explanation:
+            "Strong Intention/Goal: 'am going to' for firm personal plans/goals.",
+        },
+        /*27 */ {
+          q: "Watch out! That stack of books ____ fall on your head!",
+          options: ["will", "is going to", "is going", "are going to"],
+          correct: "B",
+          explanation:
+            "Prediction Based on Evidence: present instability → 'is going to'.",
+        },
+        /*28 */ {
+          q: "The company ____ release its new product next quarter. They have sent out press invitations.",
+          options: ["will", "is going to", "is will", "going to"],
+          correct: "B",
+          explanation:
+            "Confirmed Plan/Arrangement: invitations indicate a planned release → 'is going to'.",
+        },
+        /*29 */ {
+          q: "She ____ probably visit her grandmother this afternoon.",
+          options: ["is going to", "will", "going to", "are going to"],
+          correct: "B",
+          explanation:
+            "Prediction (Probability): 'probably' with 'will' for subjective prediction.",
+        },
+        /*30 */ {
+          q: "My team ____ win the championship this year! They are unbeatable!",
+          options: ["will", "are going to", "going to", "is going to"],
+          correct: "A",
+          explanation: "Prediction/Strong Belief: expresses belief → 'will'.",
+        },
+        /*31 */ {
+          q: "I think I ____ just stay home and watch a movie tonight.",
+          options: ["am going to", "will", "am", "going to"],
+          correct: "B",
+          explanation:
+            "Spontaneous Decision: deciding in the moment → 'I will'.",
+        },
+        /*32 */ {
+          q: "The government ____ introduce a new tax system next year. It's on the official agenda.",
+          options: ["will", "is going to", "going to", "are going to"],
+          correct: "B",
+          explanation:
+            "Confirmed Plan/Official Agenda: formal plan → 'is going to'.",
+        },
+        /*33 */ {
+          q: "She hopes she ____ pass the interview next week.",
+          options: ["is going to", "will", "going to", "is will"],
+          correct: "B",
+          explanation:
+            "Hope/Prediction: 'will' commonly used with hopes/wishes about future.",
+        },
+        /*34 */ {
+          q: "Don't worry about the rent; I ____ lend you some money.",
+          options: ["am going to", "will", "am", "going to"],
+          correct: "B",
+          explanation:
+            "Offer of Help: 'I'll / I will' is used to offer assistance.",
+        },
+        /*35 */ {
+          q: "The baby is crying; she ____ wake up soon.",
+          options: ["is going to", "will", "going to", "is going"],
+          correct: "A",
+          explanation:
+            "Prediction Based on Evidence: crying is current evidence → 'is going to'.",
+        },
+        /*36 */ {
+          q: "We believe that Artificial Intelligence ____ change the world completely.",
+          options: ["is going to", "will", "going to", "are going to"],
+          correct: "B",
+          explanation:
+            "General Prediction/Belief: broad future change often uses 'will'.",
+        },
+        /*37 */ {
+          q: "They ____ spend two weeks volunteering in Africa this summer. They booked their flight months ago.",
+          options: ["will", "are going to", "are will", "going to"],
+          correct: "B",
+          explanation:
+            "Confirmed Plan/Arrangement: booking flights confirms plan → 'are going to'.",
+        },
+        /*38 */ {
+          q: "I'm afraid the manager ____ accept your proposal. He looked very displeased.",
+          options: ["won't", "isn't going to", "will not", "both B and C"],
+          correct: "D",
+          explanation:
+            "Prediction Based on Evidence: manager's displeasure suggests refusal; both 'isn't going to' and 'will not' are acceptable.",
+        },
+        /*39 */ {
+          q: "I am determined! I ____ finish this novel even if it takes me a year.",
+          options: ["will", "am going to", "going to", "am"],
+          correct: "B",
+          explanation:
+            "Strong Intention/Determination: 'I am determined' aligns with 'am going to'.",
+        },
+        /*40 */ {
+          q: "Look at the score! They are losing badly; they ____ lose the match.",
+          options: ["will", "are going to", "going to", "are will"],
+          correct: "B",
+          explanation:
+            "Prediction Based on Evidence: present situation indicates likely result → 'are going to'.",
+        },
+        /*41 */ {
+          q: "My car is making a strange noise. I think the engine ____ stop soon.",
+          options: ["will", "is going to", "is going", "going to"],
+          correct: "B",
+          explanation:
+            "Prediction Based on Evidence: the noise is present evidence of imminent failure → 'is going to'.",
+        },
+        /*42 */ {
+          q: "I have an idea! We ____ visit the museum first, then have lunch.",
+          options: ["are going to", "will", "are", "going to"],
+          correct: "A",
+          explanation:
+            "Spontaneous Decision / Plan: 'I have an idea' often leads to an immediate plan → 'are going to'.",
+        },
+        /*43 */ {
+          q: "Scientists say that the universe ____ continue to expand forever.",
+          options: ["is going to", "will", "going to", "are going to"],
+          correct: "B",
+          explanation:
+            "General Scientific Prediction: 'will' is used for general predictions.",
+        },
+        /*44 */ {
+          q: "By 9 PM tonight, he ____ still ____ on his report. (Future Continuous)",
+          options: [
+            "will / be working",
+            "is going to / work",
+            "is / going to work",
+            "will / working",
+          ],
+          correct: "A",
+          explanation:
+            "Future Continuous: 'will be working' shows an action in progress at a future time.",
+        },
+        /*45 */ {
+          q: "I feel faint. I think I ____ pass out.",
+          options: ["will", "am going to", "am", "going to"],
+          correct: "B",
+          explanation:
+            "Prediction Based on Evidence: feeling faint suggests it is likely to happen → 'am going to'.",
+        },
+        /*46 */ {
+          q: "When you get older, you ____ understand your parents better.",
+          options: ["are going to", "will", "going to", "are"],
+          correct: "B",
+          explanation:
+            "General Prediction/Natural Development: 'will' for general future statements.",
+        },
+        /*47 */ {
+          q: "They ____ have dinner at a fancy restaurant tonight. They made reservations.",
+          options: ["will", "are going to", "go to", "are"],
+          correct: "B",
+          explanation:
+            "Confirmed Plan/Arrangement: reservations indicate a plan → 'are going to'.",
+        },
+        /*48 */ {
+          q: "We ____ probably need more time to finish this project.",
+          options: ["are going to", "will", "are", "going to"],
+          correct: "B",
+          explanation:
+            "Prediction (Probability): 'probably' commonly used with 'will' for predictions.",
+        },
+        /*49 */ {
+          q: "____ you please open the door for me?",
+          options: ["Are you going to", "Will", "Do you will", "You are"],
+          correct: "B",
+          explanation:
+            "Polite request: 'Will you please...?' is the standard polite form.",
+        },
+        /*50 */ {
+          q: "I just realized I left my wallet at home! My wife ____ bring it to me.",
+          options: ["will", "is going to", "going to", "is will"],
+          correct: "A",
+          explanation:
+            "Spontaneous Offer/Arrangement: immediate decision/offer → 'will'.",
+        },
+      ];
+
+      let current = 0;
+      let score = 0;
+      const total = questions.length;
+
+      /* ===== ELEMENTS ===== */
+      const start = document.getElementById("start");
+      const playBtn = document.getElementById("playBtn");
+      const quizWrap = document.getElementById("quizWrap");
+      const questionBox = document.getElementById("questionBox");
+      const optionsEl = document.getElementById("options");
+
+      const popupCorrect = document.getElementById("popupCorrect");
+      const popupWrong = document.getElementById("popupWrong");
+
+      const explainBox = document.getElementById("explainBox");
+      const correctTag = document.getElementById("correctTag");
+      const explainText = document.getElementById("explainText");
+      const nextBtn = document.getElementById("nextBtn");
+
+      const finalBox = document.getElementById("finalBox");
+      const finalScore = document.getElementById("finalScore");
+      const restartBtn = document.getElementById("restartBtn");
+
+      /* ===== SOUND ELEMENTS ===== */
+      const soundTrack = document.getElementById("soundTrack");
+      const soundPlay = document.getElementById("soundPlay");
+      const soundCorrect = document.getElementById("soundCorrect");
+      const soundWrong = document.getElementById("soundWrong");
+      const soundFinish = document.getElementById("soundFinish");
+
+      const clickSounds = [
+        document.getElementById("click"),
+        document.getElementById("click1"),
+        document.getElementById("click2"),
+        document.getElementById("click3"),
+        document.getElementById("click4"),
+      ];
+
+      function playRandomClick() {
+        const s = clickSounds[Math.floor(Math.random() * clickSounds.length)];
+        s.currentTime = 0;
+        s.play();
+      }
+
+      /* ===== START QUIZ ===== */
+      playBtn.addEventListener("click", () => {
+        // reset score & current
+        current = 0;
+        score = 0;
+        if (!soundTrack.paused) {
+          soundTrack.pause();
+          soundTrack.currentTime = 0;
+        }
+
+        // start background music
+        soundTrack.currentTime = 0;
+        soundTrack.loop = true;
+        soundTrack.play();
+
+        // play start sound
+        soundPlay.currentTime = 0;
+        soundPlay.play();
+
+        // tampilkan quiz
+        start.style.display = "none";
+        quizWrap.style.display = "block";
+        showQuestion();
+      });
+
+      /* ===== SHOW QUESTION ===== */
+      function showQuestion() {
+        const it = questions[current];
+        questionBox.textContent = `${current + 1}. ${it.q}`;
+        optionsEl.innerHTML = "";
+        const labels = ["A", "B", "C", "D"];
+        it.options.forEach((opt, idx) => {
+          const div = document.createElement("div");
+          div.className = "opt";
+          div.dataset.choice = labels[idx];
+          div.innerHTML = `<span style="display:block">${labels[idx]}. ${opt}</span>`;
+          div.addEventListener("click", onChoose);
+          optionsEl.appendChild(div);
+        });
+        explainBox.style.display = "none";
+      }
+
+      /* ===== POPUP & EXPLANATION ===== */
+      function showPopup(type) {
+        const popup = type === "correct" ? popupCorrect : popupWrong;
+        popup.style.display = "flex";
+        setTimeout(() => {
+          popup.style.display = "none";
+          showExplanation();
+        }, 1200);
+      }
+
+      function showExplanation() {
+        const it = questions[current];
+        correctTag.textContent = `${it.correct}. ${
+          it.options[["A", "B", "C", "D"].indexOf(it.correct)]
+        }`;
+        explainText.innerHTML = it.explanation;
+        explainBox.style.display = "block";
+      }
+
+      /* ===== OPTION CLICK ===== */
+      function onChoose(e) {
+        playRandomClick();
+        const choice = e.currentTarget.dataset.choice;
+        document
+          .querySelectorAll(".opt")
+          .forEach((o) => o.classList.add("disabled"));
+
+        const correct = questions[current].correct;
+        if (choice === correct) {
+          score++;
+          soundCorrect.currentTime = 0;
+          soundCorrect.play();
+          showPopup("correct");
+        } else {
+          soundWrong.currentTime = 0;
+          soundWrong.play();
+          showPopup("wrong");
+        }
+      }
+
+      /* ===== NEXT BUTTON ===== */
+      nextBtn.addEventListener("click", () => {
+        current++;
+        if (current >= total) {
+          // play finish sound
+          soundFinish.currentTime = 0;
+          soundFinish.play();
+
+          // stop background music
+          soundTrack.pause();
+          soundTrack.currentTime = 0;
+
+          // tampilkan final score
+          quizWrap.style.display = "none";
+          explainBox.style.display = "none";
+          finalBox.style.display = "block";
+          document.getElementById(
+            "scoreCircle"
+          ).textContent = `${score} / ${total}`;
+        } else {
+          showQuestion();
+        }
+      });
+
+      /* ===== RESTART QUIZ ===== */
+      restartBtn.addEventListener("click", () => {
+        finalBox.style.display = "none";
+        start.style.display = "block";
+      });
+
+      /* ===== NAVBAR CLICK EFFECT ===== */
+      document.querySelectorAll(".navbar a").forEach((link) => {
+        link.addEventListener("click", function () {
+          document
+            .querySelectorAll(".navbar a")
+            .forEach((a) => a.classList.remove("clicked"));
+          this.classList.add("clicked");
+        });
+      });
+
+      /* ===== BACK HOME BUTTON ===== */
+      document.getElementById("backHomeBtn").addEventListener("click", () => {
+        window.location.href = "../index.html";
+      });
+
+      function goHome() {
+        window.location.href = "../index.html";
+      }
+    </script>
+  </body>
+</html>
